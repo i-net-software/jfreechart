@@ -309,6 +309,9 @@ public class DateTickUnit extends TickUnit implements Serializable {
         else if (unit.equals(DateTickUnitType.MONTH)) {
             return (31L * 24L * 60L * 60L * 1000L) * count;
         }
+        else if (unit.equals(DateTickUnitType.WEEK)) {
+            return (7L * 24L * 60L * 60L * 1000L) * count;
+        }
         else if (unit.equals(DateTickUnitType.DAY)) {
             return (24L * 60L * 60L * 1000L) * count;
         }
@@ -345,6 +348,7 @@ public class DateTickUnit extends TickUnit implements Serializable {
         switch (unit) {
             case YEAR: return DateTickUnitType.YEAR;
             case MONTH: return DateTickUnitType.MONTH;
+            case WEEK: return DateTickUnitType.WEEK;
             case DAY: return DateTickUnitType.DAY;
             case HOUR: return DateTickUnitType.HOUR;
             case MINUTE: return DateTickUnitType.MINUTE;
@@ -373,6 +377,9 @@ public class DateTickUnit extends TickUnit implements Serializable {
         }
         else if (unitType.equals(DateTickUnitType.MONTH)) {
             return MONTH;
+        }
+        else if (unitType.equals(DateTickUnitType.WEEK)) {
+            return WEEK;
         }
         else if (unitType.equals(DateTickUnitType.DAY)) {
             return DAY;
@@ -514,6 +521,12 @@ public class DateTickUnit extends TickUnit implements Serializable {
      * @deprecated As of version 1.0.13, use {@link DateTickUnitType} instead.
      */
     public static final int MILLISECOND = 6;
+    
+    /**
+     * A constant for weeks.
+     * 
+     */
+    public static final int WEEK = 7;
 
     /**
      * The unit.

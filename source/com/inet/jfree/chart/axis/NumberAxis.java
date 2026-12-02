@@ -1199,13 +1199,34 @@ public class NumberAxis extends ValueAxis implements Cloneable, Serializable {
                 TextAnchor rotationAnchor = null;
                 double angle = 0.0;
                 if (isVerticalTickLabels()) {
-                    anchor = TextAnchor.CENTER_RIGHT;
-                    rotationAnchor = TextAnchor.CENTER_RIGHT;
                     if (edge == RectangleEdge.TOP) {
-                        angle = Math.PI / 2.0;
-                    }
-                    else {
-                        angle = -Math.PI / 2.0;
+                        angle = getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle <= Math.toRadians(180)) { // 0°-180°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else { // 181°-360°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        }
+                    } else {
+                        angle = -getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle <= 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle <= Math.toRadians(180)) { // 0°-180°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else { // 181°-360°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        }
                     }
                 }
                 else {
@@ -1298,14 +1319,51 @@ public class NumberAxis extends ValueAxis implements Cloneable, Serializable {
                 double angle = 0.0;
                 if (isVerticalTickLabels()) {
                     if (edge == RectangleEdge.LEFT) {
-                        anchor = TextAnchor.BOTTOM_CENTER;
-                        rotationAnchor = TextAnchor.BOTTOM_CENTER;
                         angle = -getVerticalTickLabelAngle();
-                    }
-                    else {
-                        anchor = TextAnchor.BOTTOM_CENTER;
-                        rotationAnchor = TextAnchor.BOTTOM_CENTER;
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle < Math.toRadians(67)) { // 0°-67°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else if (angle >= Math.toRadians(67) && angle < Math.toRadians(113)) { // 67°-113°
+                            anchor = TextAnchor.TOP_CENTER;
+                            rotationAnchor = TextAnchor.TOP_CENTER;
+                        } else if (angle >= Math.toRadians(113) && angle < Math.toRadians(248)) { // 113°-248°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else if (angle >= Math.toRadians(248) && angle < Math.toRadians(297)) { // 248°-297°
+                            anchor = TextAnchor.BOTTOM_CENTER;
+                            rotationAnchor = TextAnchor.BOTTOM_CENTER; 
+                        } else { // 297°-360°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        }
+                    } else {
                         angle = getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle < Math.toRadians(67)) { // 0°-67°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else if (angle >= Math.toRadians(67) && angle < Math.toRadians(113)) { // 67°-113°
+                            anchor = TextAnchor.BOTTOM_CENTER;
+                            rotationAnchor = TextAnchor.BOTTOM_CENTER;
+                        } else if (angle >= Math.toRadians(113) && angle < Math.toRadians(248)) { // 113°-248°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else if (angle >= Math.toRadians(248) && angle < Math.toRadians(297)) { // 248°-297°
+                            anchor = TextAnchor.TOP_CENTER;
+                            rotationAnchor = TextAnchor.TOP_CENTER; 
+                        } else { // 297°-360°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        }
                     }
                 }
                 else {

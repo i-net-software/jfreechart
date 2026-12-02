@@ -896,10 +896,18 @@ public abstract class ValueAxis extends Axis
             }
         }
         else {
-            LineMetrics metrics = font.getLineMetrics("ABCxyz",
-                    g2.getFontRenderContext());
-            maxHeight = metrics.getHeight()
-                        + insets.getTop() + insets.getBottom();
+            FontMetrics fm = g2.getFontMetrics(font);
+            Iterator iterator = ticks.iterator();
+            while (iterator.hasNext()) {
+                Tick tick = (Tick) iterator.next();
+                Rectangle2D labelBounds = TextUtilities.getTextBounds(
+                        tick.getText(), g2, fm);
+                if (labelBounds.getHeight() + insets.getTop()
+                        + insets.getBottom() > maxHeight) {
+                    maxHeight = labelBounds.getHeight()
+                                + insets.getTop() + insets.getBottom();
+                }
+            }
         }
         return maxHeight;
 
@@ -923,26 +931,26 @@ public abstract class ValueAxis extends Axis
 
         RectangleInsets insets = getTickLabelInsets();
         Font font = getTickLabelFont();
+        FontMetrics fm = g2.getFontMetrics(font);
         double maxWidth = 0.0;
-        if (!vertical) {
-            FontMetrics fm = g2.getFontMetrics(font);
-            Iterator iterator = ticks.iterator();
-            while (iterator.hasNext()) {
-                Tick tick = (Tick) iterator.next();
-                Rectangle2D labelBounds = TextUtilities.getTextBounds(
-                        tick.getText(), g2, fm);
-                if (labelBounds.getWidth() + insets.getLeft()
-                        + insets.getRight() > maxWidth) {
-                    maxWidth = labelBounds.getWidth()
-                               + insets.getLeft() + insets.getRight();
-                }
+        Iterator iterator = ticks.iterator();
+        while (iterator.hasNext()) {
+            Tick tick = (Tick) iterator.next();
+            Rectangle2D labelBounds = TextUtilities.getTextBounds(
+                    tick.getText(), g2, fm);
+            double w;
+            double angle = tick.getAngle();
+            if (angle != 0.0) {
+                w = Math.abs(labelBounds.getWidth() * Math.cos(angle))
+                  + Math.abs(labelBounds.getHeight() * Math.sin(angle));
+            } else if (vertical) {
+                w = labelBounds.getHeight();
+            } else {
+                w = labelBounds.getWidth();
             }
-        }
-        else {
-            LineMetrics metrics = font.getLineMetrics("ABCxyz",
-                    g2.getFontRenderContext());
-            maxWidth = metrics.getHeight()
-                       + insets.getTop() + insets.getBottom();
+            if (w + insets.getLeft() + insets.getRight() > maxWidth) {
+                maxWidth = w + insets.getLeft() + insets.getRight();
+            }
         }
         return maxWidth;
 

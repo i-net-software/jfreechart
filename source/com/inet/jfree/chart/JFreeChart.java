@@ -1879,7 +1879,7 @@ class JFreeChartInfo extends ProjectInfo {
         Image logo = super.getLogo();
         if (logo == null) {
             URL imageURL = this.getClass().getClassLoader().getResource(
-                    "org/jfree/chart/gorilla.jpg");
+                    "com/inet/jfree/chart/gorilla.jpg");
             if (imageURL != null) {
                 ImageIcon temp = new ImageIcon(imageURL);
                     // use ImageIcon because it waits for the image to load...

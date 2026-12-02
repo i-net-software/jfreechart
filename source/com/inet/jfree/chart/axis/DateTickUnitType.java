@@ -63,6 +63,9 @@ public class DateTickUnitType implements Serializable {
     public static final DateTickUnitType DAY
             = new DateTickUnitType("DateTickUnitType.DAY", Calendar.DATE);
 
+    /** Week. */
+    public static final DateTickUnitType WEEK
+            = new DateTickUnitType("DateTickUnitType.WEEK", Calendar.WEEK_OF_YEAR);
 
     /** Hour. */
     public static final DateTickUnitType HOUR
@@ -152,6 +155,9 @@ public class DateTickUnitType implements Serializable {
         }
         else if (this.equals(DateTickUnitType.MONTH)) {
             return DateTickUnitType.MONTH;
+        }
+        else if (this.equals(DateTickUnitType.WEEK)) {
+            return DateTickUnitType.WEEK;
         }
         else if (this.equals(DateTickUnitType.DAY)) {
             return DateTickUnitType.DAY;

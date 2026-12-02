@@ -1003,6 +1003,42 @@ public class DateAxis extends ValueAxis implements Cloneable, Serializable {
                 }
                 return d2;
 
+            case (DateTickUnit.WEEK) :
+                years = calendar.get(Calendar.YEAR);
+                months = calendar.get(Calendar.MONTH);
+                int startDayOfWeek = 1;
+                if (this.tickMarkPosition == DateTickMarkPosition.START) {
+                    hours = 12;
+                    minutes = 0;
+                    seconds = 0;
+                    startDayOfWeek = 1;
+                }
+                else if (this.tickMarkPosition == DateTickMarkPosition.MIDDLE) {
+                    hours = 12;
+                    minutes = 0;
+                    seconds = 0;
+                    startDayOfWeek = 4;
+                }
+                else {
+                    hours = 12;
+                    minutes = 0;
+                    seconds = 0;
+                    startDayOfWeek = 7;
+                }
+                calendar.clear(Calendar.MILLISECOND);
+                calendar.set( Calendar.HOUR_OF_DAY, hours );
+                calendar.set( Calendar.MINUTE, minutes );
+                calendar.set( Calendar.SECOND, seconds );
+                Calendar c = Calendar.getInstance(this.timeZone, this.locale);
+                c.setTime(date);
+                // Wochentag nach Java (Sonntag = 1)
+                int dowJava = c.get(Calendar.DAY_OF_WEEK);
+                // ISO-DOW (Montag = 1, Sonntag = 7)
+                int isoDow = (dowJava == Calendar.SUNDAY) ? 7 : dowJava - 1;
+                // Montag der Woche bestimmen + Marker Position
+                calendar.add(Calendar.DAY_OF_MONTH, -(isoDow - 1)+(startDayOfWeek-1));
+                return calendar.getTime();
+
             case (DateTickUnit.MONTH) :
                 years = calendar.get(Calendar.YEAR);
                 calendar.clear(Calendar.MILLISECOND);
@@ -1581,6 +1617,7 @@ public class DateAxis extends ValueAxis implements Cloneable, Serializable {
             case (DateTickUnit.MINUTE) :
             case (DateTickUnit.HOUR) :
             case (DateTickUnit.DAY) :
+            case (DateTickUnit.WEEK) :
                 break;
             case (DateTickUnit.MONTH) :
                 result = calculateDateForPosition(new Month(time,
@@ -1658,13 +1695,34 @@ public class DateAxis extends ValueAxis implements Cloneable, Serializable {
                 TextAnchor rotationAnchor = null;
                 double angle = 0.0;
                 if (isVerticalTickLabels()) {
-                    anchor = TextAnchor.CENTER_RIGHT;
-                    rotationAnchor = TextAnchor.CENTER_RIGHT;
                     if (edge == RectangleEdge.TOP) {
-                        angle = getVerticalTickLabelAngle();     
-                    }
-                    else {
+                        angle = getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle <= Math.toRadians(180)) { // 0°-180°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else { // 181°-360°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        }
+                    } else {
                         angle = -getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle <= Math.toRadians(180)) { // 0°-180°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else { // 181°-360°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        }
                     }
                 }
                 else {
@@ -1771,13 +1829,52 @@ public class DateAxis extends ValueAxis implements Cloneable, Serializable {
                 TextAnchor rotationAnchor = null;
                 double angle = 0.0;
                 if (isVerticalTickLabels()) {
-                    anchor = TextAnchor.BOTTOM_CENTER;
-                    rotationAnchor = TextAnchor.BOTTOM_CENTER;
                     if (edge == RectangleEdge.LEFT) {
                         angle = -getVerticalTickLabelAngle();
-                    }
-                    else {
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle < Math.toRadians(67)) { // 0°-67°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else if (angle >= Math.toRadians(67) && angle < Math.toRadians(113)) { // 67°-113°
+                            anchor = TextAnchor.TOP_CENTER;
+                            rotationAnchor = TextAnchor.TOP_CENTER;
+                        } else if (angle >= Math.toRadians(113) && angle < Math.toRadians(248)) { // 113°-248°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else if (angle >= Math.toRadians(248) && angle < Math.toRadians(297)) { // 248°-297°
+                            anchor = TextAnchor.BOTTOM_CENTER;
+                            rotationAnchor = TextAnchor.BOTTOM_CENTER; 
+                        } else { // 297°-360°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        }
+                    } else {
                         angle = getVerticalTickLabelAngle();
+                        // Normalisierung für 0°-360° und -0° bis -360° auf [0, 2π)
+                        angle = angle % (2 * Math.PI);
+                        if (angle < 0) {
+                            angle += 2 * Math.PI;
+                        }
+                        if (angle >= Math.toRadians(0) && angle < Math.toRadians(67)) { // 0°-67°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        } else if (angle >= Math.toRadians(67) && angle < Math.toRadians(113)) { // 67°-113°
+                            anchor = TextAnchor.BOTTOM_CENTER;
+                            rotationAnchor = TextAnchor.BOTTOM_CENTER;
+                        } else if (angle >= Math.toRadians(113) && angle < Math.toRadians(248)) { // 113°-248°
+                            anchor = TextAnchor.CENTER_RIGHT;
+                            rotationAnchor = TextAnchor.CENTER_RIGHT;
+                        } else if (angle >= Math.toRadians(248) && angle < Math.toRadians(297)) { // 248°-297°
+                            anchor = TextAnchor.TOP_CENTER;
+                            rotationAnchor = TextAnchor.TOP_CENTER; 
+                        } else { // 297°-360°
+                            anchor = TextAnchor.CENTER_LEFT;
+                            rotationAnchor = TextAnchor.CENTER_LEFT;
+                        }
                     }
                 }
                 else {
