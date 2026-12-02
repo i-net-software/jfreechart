@@ -1,0 +1,19 @@
+i-net JFreeChart (jfreechartCC)
+===============================
+
+This library is a modified version of JFreeChart 1.0.13
+(C) Copyright 2000-2009, by Object Refinery Limited and Contributors.
+JFreeChart is licensed under the GNU Lesser General Public License, version 2.1
+or (at your option) any later version; see licence-LGPL.txt.
+
+i-net software GmbH has changed this library since 2009 for use in i-net Clear Reports
+and the other i-net products. All files below source/com/inet/jfree were changed:
+
+ - The package org.jfree was renamed to com.inet.jfree (2009).
+ - Changes and additions to charts, plots, renderers, axes and legends (2009 to today),
+   for example the classes InetPiePlot, InetRingPlot, InetPolarPlot and MultiColumnLegendItem.
+
+The changes are licensed under the same license as JFreeChart (LGPL 2.1 or later).
+The version history of the changes is kept by i-net software. The source code of the
+library as shipped with each version of the i-net products is published at
+https://github.com/i-net-software/jfreechart
